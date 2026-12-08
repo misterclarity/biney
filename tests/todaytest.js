@@ -248,7 +248,7 @@ const DAY = 864e5;
       await d.close();
     }
     /* G. light, dark and the bedtime colours: the setting and what Automatic follows (the phone, and the
-       late-night service from 9 pm to 5 am), set before anything is drawn and kept; the practices for sleep
+       late-night service from 9 pm to 5 am, by your body clock once unlocked), set before anything is drawn and kept; the practices for sleep
        and the sleep tracks in dim, warm colours whatever the theme, their drawings too; text at 4.5:1 */
     if (!only || only === 'G') {
       const at = async (scheme, hour, st) => {
@@ -345,6 +345,64 @@ const DAY = 864e5;
       await p.context().close();
       p = await at('dark', 22, { settings: JSON.stringify({ theme: 'light' }) });
       ok((await look(p)).theme === 'light', 'Light chosen stays light, at night on a dark phone');
+      await p.context().close();
+
+      // the late-night service by your body clock (light.js), once the device is unlocked: a morning person's starts
+      // and ends an hour sooner, an evening person's an hour later. Right from the first frame, while the kept unlock
+      // is still being checked, with no change of theme on the way in; and it moves as soon as the chronotype does
+      const { testApp, unlockInit, unlocked } = require('./unlock-helper');
+      const UAPP = testApp();
+      const body = async (hour, chrono, unlock) => {
+        const ctx = await browser.newContext({ userAgent: S20, viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: 'light' });
+        const p = await ctx.newPage();
+        p.on('pageerror', e => log.push('PAGEERROR ' + e.message));
+        p.on('console', m => { if (m.type() === 'error') log.push('CONSOLE ' + m.text()); });
+        await p.clock.setFixedTime(new Date(2026, 10, 24, hour, 30));
+        if (unlock) await unlockInit(p);
+        await p.addInitScript(c => {
+          localStorage.setItem('entrain.debug', '1'); localStorage.setItem('entrain.stereo', 'ok');
+          if (c) localStorage.setItem('entrain.chrono', c);
+          // every theme the page is given, from the lines at the top of the page on: the value before each change
+          window.__themes = [];
+          new MutationObserver(ms => ms.forEach(m => { if (m.target === document.documentElement) window.__themes.push(m.oldValue); }))
+            .observe(document, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['data-theme'] });
+        }, chrono || '');
+        await p.goto(UAPP); await unlocked(p); await p.waitForTimeout(300);
+        return p;
+      };
+      // the themes the page has had, in order: each change's value is the next one's "before", the last is the current one
+      const themes = p => E(p, () => window.__themes.slice(1).concat(document.documentElement.dataset.theme || ''));
+      const state = p => E(p, () => window.__entrain.SUP.state);
+      const only1 = (s, v) => s.length > 0 && s.every(x => x === v);
+      p = await body(20, 'morning', true);
+      let seen = await themes(p);
+      ok(await state(p) === 'ok' && only1(seen, 'dark'), 'a morning person\'s late-night service starts at 8 pm: dark at 8:30 pm from the first frame, never light: ' + seen.join(' > '));
+      await p.context().close();
+      p = await body(5, 'evening', true);
+      seen = await themes(p);
+      ok(only1(seen, 'dark'), 'an evening person\'s ends at 6 am: dark at 5:30 am from the first frame: ' + seen.join(' > '));
+      await p.context().close();
+      p = await body(21, 'evening', true);
+      seen = await themes(p);
+      ok(only1(seen, 'light'), 'and starts at 10 pm: light at 9:30 pm, never dark: ' + seen.join(' > '));
+      await p.context().close();
+      p = await body(4, 'morning', true);
+      seen = await themes(p);
+      ok(only1(seen, 'light'), 'a morning person\'s ends at 4 am: light at 4:30 am, never dark: ' + seen.join(' > '));
+      await p.context().close();
+      p = await body(20, 'morning', false);
+      seen = await themes(p);
+      ok(await state(p) === 'none' && only1(seen, 'light'), 'on a locked device the body clock doesn\'t count, though a chronotype is kept: light at 8:30 pm, never dark: ' + seen.join(' > '));
+      await p.context().close();
+      // a new chronotype moves it at once, not at the next minute's check
+      p = await body(20, '', true);
+      await go(p, 'settings', 400);
+      const before = await E(p, () => document.documentElement.dataset.theme);
+      await p.click('#stLtCh [data-chrono=morning]'); await p.waitForTimeout(150);
+      const morning = await E(p, () => document.documentElement.dataset.theme);
+      await p.click('#stLtCh [data-chrono=mid]'); await p.waitForTimeout(150);
+      const mid = await E(p, () => document.documentElement.dataset.theme);
+      ok(before === 'light' && morning === 'dark' && mid === 'light', 'choosing Morning person at 8:30 pm turns the app dark at once, and In between turns it light again: ' + [before, morning, mid].join(' > '));
       await p.context().close();
     }
   } catch (e) { log.push('ERROR ' + (e.stack || e.message)); }

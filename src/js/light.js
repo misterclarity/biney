@@ -20,7 +20,6 @@
     night: "Very dim and red, with no blue, for the time before sleep."
   };
   var LT_LOOK = { "": "the usual screen", bright: "Bright", green: "Bright in green", warm: "Warm", night: "Night" };
-  var LT_NOTE = "Bright for focus and energy in the morning, Warm in the evening, Night before sleep. Automatic picks one from what the session is for and the time of day.";
   var LT_CHRONO = [["morning", "Morning person"], ["mid", "In between"], ["evening", "Evening person"]];
   // hours added to the clock before reading the time of day: a morning person's evening comes an hour sooner
   var LT_SHIFT = { morning: 1, mid: 0, evening: -1 };
@@ -48,8 +47,8 @@
     var n = new Date();
     return n.getHours() + n.getMinutes() / 60;
   }
-  // the hour as your body clock reads it
-  function ltClock(h) { return (((h + LT_SHIFT[ltChrono()]) % 24) + 24) % 24; }
+  // the hour as your body clock reads it; c, a chronotype to read it by instead of this device's (theme.js)
+  function ltClock(h, c) { return (((h + (LT_SHIFT[c || ltChrono()] || 0)) % 24) + 24) % 24; }
   // morning 5 to 12, afternoon 12 to 6, evening 6 to 10, night 10 to 5, by your body clock
   function ltPart(h) { var c = ltClock(h); return c >= 5 && c < 12 ? "morning" : c >= 12 && c < 18 ? "afternoon" : c >= 18 && c < 22 ? "evening" : "night"; }
   /* The guide's table: bright, cool light for morning focus and alertness, dim and warm in the evening, very dim and
@@ -138,7 +137,7 @@
   // morning person, evening person or in between: either end is part of the new technique
   function ltChronoPick(c) {
     if (c !== "morning" && c !== "mid" && c !== "evening") return;
-    var go = function () { if (c === "mid") storeDel("chrono"); else store.set("chrono", c); ltUI(); };
+    var go = function () { if (c === "mid") storeDel("chrono"); else store.set("chrono", c); ltUI(); themeSync(); };   // the late-night service moves with it (theme.js)
     if (c === "mid" || supOn()) go(); else { supGate(LT_NAME, go, function (ok) { if (ok) go(); else ltUI(); }); ltUI(); }
   }
 

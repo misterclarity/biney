@@ -66,7 +66,6 @@
       weeks: wk.map(function (w) { return { n: w.n, coh: w.coh.length ? avg(w.coh) : null, cn: w.coh.length, sw: w.sw.length ? avg(w.sw) : null, sn: w.sw.length }; })
     };
   }
-  function rcOn() { return supOn() && !!rcGet(); }
   function rcNum(v, dp) { return v.toFixed(dp); }
   // a measure from its first week with readings to its latest: rising, falling or steady (within 10%)
   function rcTrend(ws, k, name, unit, dp) {

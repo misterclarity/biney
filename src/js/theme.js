@@ -13,7 +13,9 @@
   function themeDark() {
     if (ST.theme === "dark") return true;
     if (ST.theme === "light") return false;
-    var h = ltClock(ltHour());                                   // the hour by your body clock
+    // the hour by your body clock: while the kept unlock is still being checked, a moment after the app opens, its
+    // chronotype is taken on trust, as the lines at the top of the page take it, so the theme doesn't change twice
+    var h = ltClock(ltHour(), SUP.state === "checking" ? store.get("chrono") : "");
     return !!(THEME.mq && THEME.mq.matches) || h >= 21 || h < 5;
   }
   // the practice or track on the screen is for sleep: Sleep Descent and the others for sleep or good for

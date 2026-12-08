@@ -59,7 +59,6 @@
     var b = MOT.belly && MOT.est && MOT.est.rate || 0, m = MIC.on && MIC.est && MIC.est.rate || 0;
     return BLS.src === "mic" ? m || b : b || m;
   }
-  function blsListening() { return BLS.src === "belly" ? MOT.belly : MIC.on || MIC.busy; }
   // the chosen sensor can't read anything here: no motion access or readings, or no microphone
   function blsSensorBad() {
     if (BLS.src === "belly") return !blsHasBelly() || MOT.state === "denied" || MOT.state === "none";

@@ -629,8 +629,8 @@
     if (!$("#v-heart").hidden && Date.now() - EG.drawAt >= (RM ? 2000 : 500)) { EG.drawAt = Date.now(); egDraw(ref); }
   }
   function egReadTxt(ref, cur, d) {
-    var q = EG.q, off = [], noisy = 0, last = EG.sec.filter(function (x) { return x.t > bNow() - 60; });
-    q.forEach(function (s, i) { if (s === "off") off.push(EG_SITE[i]); else if (s === "noisy") noisy++; });
+    var off = [], last = EG.sec.filter(function (x) { return x.t > bNow() - 60; });
+    EG.q.forEach(function (s, i) { if (s === "off") off.push(EG_SITE[i]); });
     var left = last.length ? Math.round(100 * last.filter(function (x) { return !x.ok; }).length / last.length) : 0;
     if (off.length >= 2) return "Not touching the skin: " + off.join(", ") + ". Push your hair aside so the sensors behind the ears touch skin, and sit the forehead sensors flat, just above the eyebrows.";
     if (!ref || !cur) {

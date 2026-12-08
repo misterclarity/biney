@@ -294,6 +294,7 @@
     slpSync(); slpLink();                                     // Sleep sounds' page and Today's link to it (sleepsounds.js)
     scnUI();                                                  // the scenes' buttons and cups, and Breathe's visual (scenes.js)
     ltUI();                                                   // the screen light's buttons and cups, and the light itself (light.js)
+    themeSync();                                              // Automatic's late-night service, by your body clock once it counts (theme.js)
     camUI();                                                  // the Heart page's camera button (camera.js)
     motUI();                                                  // Phone on your belly and Stillness, and their cups (motion.js)
     ntUI();                                                   // the Restoration Break's links on the work pages (nature.js)

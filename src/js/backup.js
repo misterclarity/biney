@@ -15,7 +15,7 @@
   // myMusic is your own songs' names, lengths and thumbs (yourmusic.js): the files themselves stay in this
   // browser's database on this device, and never go into a backup
   var BK_LISTS = ["history", "favs", "yogaSeqs", "myBreaths", "nvcLog", "myMusic"];
-  var BK_RECORDS = /^(breath|settings|pOpt|pOpt\..+|pCh\..+|resonance|nvcDraft\..+|health)$/;
+  var BK_RECORDS = /^(breath|settings|pOpt|pOpt\..+|pCh\..+|resonance|nvcDraft\..+|health|rhythm|xp|rcourse|egCal|fbDraft)$/;
   var BK_MAX = 5e6;                       // bytes: more than a browser's whole storage for one site
   var BK = { pending: null, persisted: null, asked: false };
 

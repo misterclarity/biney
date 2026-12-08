@@ -154,8 +154,12 @@ for mark, name in FONTS.items():
     css = css.replace(mark, rd("fonts/" + name + ".b64").strip())
 css = css.replace("/*__FONT_OFL__*/", "/* The fonts below, under their licence:\n\n" + ofl + "\n*/")
 # Light or dark before anything is drawn, so a phone in bed never flashes white: dark when chosen in Settings,
-# or, on Automatic, when the phone is dark or between 9 pm and 5 am. theme.js keeps it up to date after that.
-THEME_JS = ('<script>(function(){try{var s=JSON.parse(localStorage.getItem("entrain.settings")||"{}")||{},t=s.theme,h=new Date().getHours(),'
+# or, on Automatic, when the phone is dark or between 9 pm and 5 am by your body clock (light.js: an hour sooner
+# for a morning person, an hour later for an evening person). The body clock counts once a device is unlocked,
+# which can't be checked this early, so a kept unlock is taken on trust, as theme.js takes it until it's checked.
+# theme.js keeps it up to date after that.
+THEME_JS = ('<script>(function(){try{var L=localStorage,s=JSON.parse(L.getItem("entrain.settings")||"{}")||{},t=s.theme,'
+            'c=L.getItem("entrain.unlock")&&L.getItem("entrain.chrono"),h=(new Date().getHours()+(c==="morning"?1:c==="evening"?-1:0)+24)%24,'
             'm=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;'
             'document.documentElement.dataset.theme=t==="dark"||(t!=="light"&&(m||h>=21||h<5))?"dark":"light"}catch(e){}})();</script>')
 head = """<!DOCTYPE html>
@@ -191,7 +195,7 @@ script = script.replace("__BUILD__", build_id)
 
 out = head + body + "\n<script>" + script + "</script>\n</body>\n</html>\n"
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(out)
-print("wrote index.html", len(out), "bytes")
+print("wrote index.html", len(out.encode("utf-8")), "bytes")
 
 # ---- the installable app: description, icons and the offline worker ----
 shutil.copyfile(os.path.join(HERE, "manifest.webmanifest"), os.path.join(ROOT, "manifest.webmanifest"))

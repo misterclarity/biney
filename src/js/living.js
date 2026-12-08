@@ -80,7 +80,7 @@
   }
   function lvRefs(refs) {
     return '<details class="ev lv-refs"><summary>Sources (' + refs.length + ")</summary><ol class=\"lv-refl\">" + refs.map(function (r) {
-      return "<li>" + esc(r[0]) + ' <a href="' + esc(r[1]) + '" rel="noopener">' + esc(r[2] || "Link") + "</a></li>";
+      return "<li>" + esc(r[0]) + ' <a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[2] || "Link") + "</a></li>";
     }).join("") + "</ol></details>";
   }
   /* How much of a cup's caffeine is still in the body, hour by hour: taken up with a peak at about
