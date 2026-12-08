@@ -2062,6 +2062,7 @@
   .fd-tx .sup-tag{margin-right:6px}
   .hi-b .sup-tag{margin-left:8px;font-size:11.5px;color:color-mix(in srgb,var(--stim) 75%,var(--text))}
   .btn .sup-tag{font-size:11px}
+  .btn.primary .sup-tag{color:inherit;background:none;padding:0}   /* on a filled button, in its ink, as on a chosen chip */
   .chip .sup-ic{background:none;padding:0;margin-left:6px}
   .chip .sup-ic svg.i{width:14px;height:14px;margin:0}
   .chip.on .sup-ic{color:inherit}
